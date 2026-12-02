@@ -1,0 +1,10 @@
+[Unit]
+Description=Clear the UNO Q SPI matrix queue on POWER button press
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/spi-matrix/power_button.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
