@@ -1,0 +1,10 @@
+[Unit]
+Description=Hold the UNO Q POWER key for 2 s to start or stop the desktop
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/uno-q-desktop/desktop_button.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,47 @@
+#!/bin/sh
+# Start or stop the UNO Q desktop (lightdm).
+#   check   exit 0 when a screen is attached; lightdm runs this as ExecCondition
+#   toggle  stop the desktop and turn the backlight off, or turn it on and start the desktop
+set -eu
+
+has_display() {
+    # A DSI panel has no hot-plug detect, so its connector always reads "connected".
+    # The Goodix touch controller sits on the screen board and proves the screen is there.
+    grep -qx "Goodix Capacitive TouchScreen" /sys/class/input/input*/name 2>/dev/null && return 0
+    for status in /sys/class/drm/card*-*/status; do
+        case "$status" in */card*-DSI-*) continue ;; esac
+        [ "$(cat "$status" 2>/dev/null)" = connected ] && return 0
+    done
+    return 1
+}
+
+backlight() {  # 0 = on, 4 = off (FB_BLANK_POWERDOWN); brightness is kept
+    for power in /sys/class/backlight/*/bl_power; do
+        [ -e "$power" ] && echo "$1" > "$power"
+    done
+}
+
+case "${1:-}" in
+check)
+    # At boot lightdm can start before the touch driver probes; wait up to 15 s.
+    for _ in $(seq 15); do
+        has_display && exit 0
+        sleep 1
+    done
+    echo "No screen attached, desktop not started" >&2
+    exit 1
+    ;;
+toggle)
+    if systemctl is-active --quiet lightdm; then
+        systemctl stop lightdm
+        backlight 4
+    else
+        backlight 0
+        systemctl start lightdm
+    fi
+    ;;
+*)
+    echo "usage: $0 check|toggle" >&2
+    exit 2
+    ;;
+esac

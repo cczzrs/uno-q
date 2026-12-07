@@ -19,4 +19,8 @@
 2. 打开要运行的示例的 `.ino` 文件。选择 **Arduino UNO Q**（`arduino:zephyr:unoq`）和该板对应的端口。
 3. 点击**上传**，把示例写入 STM32 Flash。各示例使用同一个草图位置，后一次上传会替换当前草图。
 
+## Linux 桌面
+
+按住 POWER 键 2 秒进入或退出 Linux 桌面，见 [DesktopToggle](DesktopToggle/README.md)。
+
 本项目已用 `arduino:zephyr` 0.53.0 构建。SPI 示例所需的库、终端监控及板载 POWER 键服务见 [SpiMatrix 说明](SpiMatrix/README.md)。
