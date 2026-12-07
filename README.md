@@ -11,7 +11,7 @@
 | [SpiMatrixFramed](SpiMatrixFramed/README.md) | 按独立 FRAME 信号分帧，在外部时钟下降沿采样 | USB-C，以及发送端的 `ext_clk`、`sdo`、`frame` 和 `GND` |
 | [PssiMatrix](PssiMatrix/README.md) | 用一个 PSSI 接口同步采样 50 MHz 数据和帧有效信号 | USB-C 和板底 PSSI 接口 |
 | [RomMatrix](RomMatrix/README.md) | 接收 rom.jkm.json 发送端（ODDR 输出、sdo 在 L1）的帧，含 0x00 单位帧和报错帧 | USB-C 和板底 PSSI 接口 |
-| [SpiText](SpiText/README.md) | 接收 rom-2wire 发送端：门控 50 MHz `clk_out`＋`sdo` 的连续 ASCII 文本，从第一个脉冲起数位对齐字节 | USB-C 和数字排针 D13、D11 |
+| [SpiText](SpiText/README.md) | 接收 rom-2wire 发送端：门控 50 MHz `clk_out`＋`sdo` 的连续 ASCII 文本，可自动对齐，带板载触屏界面 | USB-C 和数字排针 D13、D11 |
 
 ## 编译与烧录
 
@@ -22,5 +22,11 @@
 ## Linux 桌面
 
 按住 POWER 键 2 秒进入或退出 Linux 桌面，见 [DesktopToggle](DesktopToggle/README.md)。
+
+**SpiText 触屏界面：** 桌面上的 **SpiText** 图标（或菜单"开发"→ SpiText）打开 [touch_ui.py](SpiText/touch_ui.py)，在板子屏幕上全屏显示 SpiText 的接收统计，不需要电脑。
+- 顶部色条显示对齐状态和位移，右侧有"自动对齐""清零""退出"三个按钮。
+- 中间是各项计数和最近 60 秒的速率曲线，速率从 MB/s 自动换到 bit/min。
+- 底部一行显示最后收到的 88 个字符，每秒更新。
+- 部署命令和各项含义见 [SpiText 说明](SpiText/README.md#板载触屏界面)。
 
 本项目已用 `arduino:zephyr` 0.53.0 构建。SPI 示例所需的库、终端监控及板载 POWER 键服务见 [SpiMatrix 说明](SpiMatrix/README.md)。
