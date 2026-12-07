@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SpiText
+Comment=SpiText 接收统计（触屏）
+Exec=sg arduino-router -c "python3 /home/arduino/.local/share/spi-matrix/touch_ui.py"
+Icon=utilities-system-monitor
+Categories=Development;Monitor;

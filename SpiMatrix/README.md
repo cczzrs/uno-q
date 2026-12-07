@@ -55,8 +55,9 @@ ADB 不在 PATH 时，传入 `--adb /path/to/adb`。使用独立 ADB 服务时�
 adb shell 'mkdir -p ~/.local/share/spi-matrix ~/.config/systemd/user'
 adb push power_button.py /home/arduino/.local/share/spi-matrix/
 adb push spi-matrix-power-button.service /home/arduino/.config/systemd/user/
+adb shell 'sudo usermod -aG arduino-router arduino'
 adb shell 'loginctl enable-linger arduino'
 adb shell 'export XDG_RUNTIME_DIR=/run/user/$(id -u); systemctl --user daemon-reload && systemctl --user enable --now spi-matrix-power-button.service'
 ```
 
-`enable-linger` 让板载 `arduino` 用户的服务在开机时启动，无需手动登录。部署后短按一次 POWER，确认 `清空` 计数增加。
+Arduino Router 的套接字 `/var/run/arduino-router.sock` 只允许 root 和 `arduino-router` 组访问，`usermod` 把 `arduino` 加进这个组，重启板子后生效；不加时服务日志报 `Permission denied`，按键没有作用。`enable-linger` 让板载 `arduino` 用户的服务在开机时启动，无需手动登录。部署后短按一次 POWER，确认 `清空` 计数增加。

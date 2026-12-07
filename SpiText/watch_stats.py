@@ -38,6 +38,25 @@ def reports(connection):
         time.sleep(0.5)
 
 
+def alignment(data):
+    if data["clear_waiting"]:
+        return "清零中"
+    if data["misaligned"]:
+        return f"已错位（坏字节 {data['bad_bytes']:x}），可自动对齐，或清零后重新下载 FPGA"
+    return "正常"
+
+
+def sender_errors(data):
+    if not data["sender_errors"]:
+        return "无"
+    cause = SENDER_CAUSES.get(data["sender_cause"], hex(data["sender_cause"]))
+    return f"{data['sender_errors']} 次（{cause}）"
+
+
+def tail_text(data):
+    return bytes.fromhex(data["tail_hex"]).decode("ascii", errors="backslashreplace")
+
+
 def display(snapshots):
     previous = None
     for data in snapshots:
@@ -48,22 +67,17 @@ def display(snapshots):
         if previous is not None and uptime > previous[0] and received >= previous[1]:
             rate = f"  {(received - previous[1]) / (uptime - previous[0]) / 1000:.3f} MB/s"
         previous = uptime, received
-        tail = bytes.fromhex(data["tail_hex"]).decode("ascii", errors="backslashreplace")
-        state = "正常"
-        if data["clear_waiting"]:
-            state = "清零中：等时钟停 100 ms（重新下载 FPGA）"
-        elif data["misaligned"]:
-            state = f"已错位（坏字节 {data['bad_bytes']:x}），需按 POWER 后重新下载 FPGA"
-        sender = "无"
-        if data["sender_errors"]:
-            sender = f"{data['sender_errors']} 次（{SENDER_CAUSES.get(data['sender_cause'], hex(data['sender_cause']))}）"
+        tail = tail_text(data)
+        state = alignment(data)
+        sender = sender_errors(data)
         print(
-            f"字节 {received}{rate}  对齐 {state}  错位后丢弃 {data['skipped']}  "
+            f"字节 {received}{rate}  对齐 {state}  位移 {data.get('bit_shift', 0)}  "
+            f"错位后丢弃 {data['skipped']}  "
             f"发送端报错 {sender}  溢出 {data['overruns']}  DMA 错误 {data['dma_errors']}  "
             f"缓冲覆盖 {data['ring_overflows']} 次丢 {data['ring_lost']}  "
             f"周期比对 {data['period_checked']} 不一致 {data['period_mismatch']}  "
             f"处理 {data['consume_cycles'] / max(1, data['dma_bytes']):.1f} 周期/字节  "
-            f"查看间隔 {data['poll_gaps']}  "
+            f"查看间隔 {data['poll_gaps']}  停钟对齐丢字 {data.get('partial_lost', 0)}  "
             f"待滚动 {data['display_queued']}  显示丢字 {data['display_dropped']}  "
             f"滚动 {data['scroll_ms']} ms/列  最近 {tail!r}",
             flush=True,
