@@ -1,0 +1,48 @@
+/dts-v1/;
+/plugin/;
+
+/* OV9281 (monochrome, global shutter) on the media carrier's CSI0, 2 lanes.
+ * The module has its own 24 MHz oscillator and regulators. */
+
+&{/clocks} {
+	ov9281_clk: ov9281-clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+	};
+};
+
+&camss {
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			csiphy0_ep: endpoint {
+				data-lanes = <0 1>;
+				remote-endpoint = <&ov9281_ep>;
+			};
+		};
+	};
+};
+
+&cci_i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	camera@60 {
+		compatible = "ovti,ov9281";
+		reg = <0x60>;
+		clocks = <&ov9281_clk>;
+
+		port {
+			ov9281_ep: endpoint {
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <400000000>;
+				remote-endpoint = <&csiphy0_ep>;
+			};
+		};
+	};
+};

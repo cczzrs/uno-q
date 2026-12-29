@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OV9281 摄像头
+Comment=显示画面、调节参数、查看帧数据（触屏）
+Exec=python3 /home/arduino/.local/share/ov9281-camera/camera_ui.py
+Icon=camera-photo
+Categories=Development;Graphics;

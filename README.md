@@ -2,7 +2,7 @@
 
 ![Arduino UNO Q 开发板与包装，2 GB RAM / 16 GB eMMC](uno-q.JPG)
 
-本项目包含在 UNO Q 的 STM32 上运行的 Arduino 示例。可以先用跑灯确认板载 LED 矩阵和烧录流程，再用 SPI 示例接收外部字符串。
+本项目包含在 UNO Q 的 STM32 上运行的 Arduino 示例，以及在 Linux 上运行的摄像头程序。可以先用跑灯确认板载 LED 矩阵和烧录流程，再用 SPI 示例接收外部字符串。
 
 | 示例 | 用途 | 所需连接 |
 | --- | --- | --- |
@@ -12,6 +12,7 @@
 | [PssiMatrix](PssiMatrix/README.md) | 用一个 PSSI 接口同步采样 50 MHz 数据和帧有效信号 | USB-C 和板底 PSSI 接口 |
 | [RomMatrix](RomMatrix/README.md) | 接收 rom.jkm.json 发送端（ODDR 输出、sdo 在 L1）的帧，含 0x00 单位帧和报错帧 | USB-C 和板底 PSSI 接口 |
 | [SpiText](SpiText/README.md) | 接收 rom-2wire 发送端：门控 50 MHz `clk_out`＋`sdo` 的连续 ASCII 文本，可自动对齐，带板载触屏界面 | USB-C 和数字排针 D13、D11 |
+| [Ov9281Camera](Ov9281Camera/README.md) | 在 Linux 侧采集 OV9281 黑白摄像头，触屏显示画面、调节参数、查看帧数据 | Media Carrier 的 CSI0 接口和 DSI 触屏 |
 
 ## 编译与烧录
 
@@ -28,5 +29,10 @@
 - 中间是各项计数和最近 60 秒的速率曲线，速率从 MB/s 自动换到 bit/min。
 - 底部一行显示最后收到的 88 个字符，每秒更新。
 - 部署命令和各项含义见 [SpiText 说明](SpiText/README.md#板载触屏界面)。
+
+**OV9281 摄像头：** 桌面上的 **OV9281 摄像头** 图标打开 [camera_ui.py](Ov9281Camera/camera_ui.py)，全屏显示黑白实时画面。
+- 右侧调节分辨率、位深、帧率、曝光、增益和翻转，可暂停画面、保存 PNG。
+- 画面下方显示帧数据和直方图，点画面查看像素值。
+- 标准内核没有编译这个摄像头的驱动，首次使用要安装驱动并修改启动设备树，见 [Ov9281Camera 说明](Ov9281Camera/README.md#部署)。
 
 本项目已用 `arduino:zephyr` 0.53.0 构建。SPI 示例所需的库、终端监控及板载 POWER 键服务见 [SpiMatrix 说明](SpiMatrix/README.md)。
